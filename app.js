@@ -201,6 +201,7 @@ function bottleRow(b, specLabel, showSpec) {
 
 // 禮盒商品圖（key＝商品主檔 name；清掉某列就不顯示該盒的圖）。點圖沿用滿額贈的放大燈箱。
 const BOX_IMAGES = {
+  "羊年金銀禮盒": "assets/box-yangnian-1130.jpg?v=1",
   "馬到成功禮盒": "assets/banner-madao-2609.jpg?v=1",
   "《奔馬》典藏禮盒": "assets/banner-benma-2609.jpg?v=1",
   "紅烏龍茶梅酒（700ml）": "assets/promo-hongwulong.jpg?v=2",
@@ -304,9 +305,9 @@ function promoRows() {
 // 滿額贈設定（清空 GIFT_TIERS 就不顯示；標題固定「滿額活動」不放月份）
 const GIFT_MONTH = "";
 const GIFT_TIERS = [
-  { min: 3000, gift: "梅侍質感梅酒杯（375ml）", img: "assets/gift-cup.png?v=1" },
-  { min: 5000, gift: "香米梅酒（250ml×1瓶）", img: "assets/gift-ricewine.png?v=1" },
-  { min: 10000, gift: "長流美術館｜徐悲鴻聯名 典藏款梅酒 700ml×1", img: "assets/gift-xubeihong.png?v=1", note: "東方美人/凍頂烏龍 2種口味隨機出貨" },
+  { min: 3000, gift: "醋覓純米釀甘糀飲（175ml）3瓶", img: "assets/gift-kojidrink3-1201.jpg?v=1", note: "口味隨機" },
+  { min: 5000, gift: "醋覓純米釀甘糀飲（175ml）6瓶", img: "assets/gift-kojidrink6-1201.jpg?v=1", note: "口味隨機" },
+  { min: 10000, gift: "長流美術館聯名馬頭酒 700ml×1", img: "assets/gift-horse-1201.jpg?v=1", note: "東方美人/凍頂烏龍口味隨機" },
 ];
 function updateGiftPromo(amt) {
   const el = $("#giftPromo");
