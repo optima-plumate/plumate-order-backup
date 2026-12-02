@@ -48,7 +48,7 @@ function trackLead(leadId) {
   try { if (typeof fbq === "function") fbq("track", "Lead"); } catch (_) {}
   if (typeof gtag !== "function") return;
   const attr = getAttribution();
-  gtag("event", "generate_lead", {
+  const params = {
     utm_source: attr.utm_source || "(direct)",
     utm_medium: attr.utm_medium || "(none)",
     utm_campaign: attr.utm_campaign || "(none)",
@@ -56,8 +56,28 @@ function trackLead(leadId) {
     utm_term: attr.utm_term || "",
     lead_id: leadId || "",
     group: GROUP || "organic",
-  });
+    form_type: "intent_order", // 與官網聯絡表單的 generate_lead 區隔
+  };
+  // generate_lead 保留不改名：plumate-ad-system 的 ga4-fetcher／fetch-range 以此事件名抓意向單數
+  gtag("event", "generate_lead", params);
+  // 意向單專屬事件（只有意向單頁會發；在 GA4 標為重要事件的是這個）
+  gtag("event", "intent_order_submit", params);
 }
+
+// 「點擊加 LINE」：意向單頁所有 lin.ee 連結（含 app.js 動態塞進去的）；document 層委派監聽
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest('a[href*="lin.ee"]');
+  if (!a) return;
+  try { if (typeof fbq === "function") fbq("track", "Contact"); } catch (_) {}
+  if (typeof gtag !== "function") return;
+  const attr = getAttribution();
+  gtag("event", "line_add_click", {
+    link_location: a.closest("#pickupHint") ? "pickup_hint" : "page_link",
+    utm_source: attr.utm_source || "(direct)",
+    utm_medium: attr.utm_medium || "(none)",
+    utm_campaign: attr.utm_campaign || "(none)",
+  });
+});
 captureAttribution(); // 進站即首觸紀錄
 
 const $ = (sel) => document.querySelector(sel);
