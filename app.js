@@ -231,15 +231,21 @@ const BOX_IMAGES = {
   "250ml 精選6入獲獎組_v3": "assets/box-six-v3.webp?v=1",
   "大湖草莓梅酒（700ml）": "assets/promo-strawberry-v3-1118.jpg?v=1", // 2026-11-18 最新活動第二主推（設計版 v3 加「季節限定」；印 $950，12/1 要換）
 };
+// 團購頁換圖（圖上印官網價的品項改用團購價版；2026-12-08 起至 12/31，到期後端自動停團購價，屆時清掉這兩列）
+const GROUP_BOX_IMAGES = {
+  "雙馬／奔馬聯名款 雙瓶組合": "assets/promo-horse-pair-group1900-1208.jpg?v=1",
+  "大湖草莓梅酒（700ml）": "assets/promo-strawberry-group900-1208.jpg?v=1",
+};
+const boxImg = (name) => (GROUP && GROUP_BOX_IMAGES[name]) || BOX_IMAGES[name];
 // 大圖（整張置頂）——最新活動用
 function boxPhotoHTML(name) {
-  const img = BOX_IMAGES[name];
+  const img = boxImg(name);
   if (!img) return "";
   return `<button type="button" class="box-photo" data-full="${esc(img)}" data-cap="${esc(name)}" aria-label="放大看${esc(name)}商品圖"><img src="${esc(img)}" alt="${esc(name)}" loading="lazy" /><span class="gp-zoom" aria-hidden="true">🔍</span></button>`;
 }
 // 小縮圖（靠左，沿用滿額贈 .gp-thumb 樣式）——禮盒組用
 function boxThumbHTML(name) {
-  const img = BOX_IMAGES[name];
+  const img = boxImg(name);
   if (!img) return "";
   return `<button type="button" class="gp-thumb" data-full="${esc(img)}" data-cap="${esc(name)}" aria-label="放大看${esc(name)}商品圖"><img src="${esc(img)}" alt="${esc(name)}" loading="lazy" /><span class="gp-zoom" aria-hidden="true">🔍</span></button>`;
 }
