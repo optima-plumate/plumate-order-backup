@@ -833,6 +833,11 @@ function initBannerCarousel() {
   const root = document.getElementById("bannerCarousel");
   if (!root) return;
   const track = root.querySelector(".bc-track");
+  // 團購頁：印官網價的 banner 換無價格版（data-group-src）或拿掉（data-group-hide）
+  if (GROUP) root.querySelectorAll(".bc-slide").forEach((img) => {
+    if (img.hasAttribute("data-group-hide")) img.remove();
+    else if (img.dataset.groupSrc) img.src = img.dataset.groupSrc;
+  });
   const slides = [...root.querySelectorAll(".bc-slide")];
   const dotsWrap = root.querySelector(".bc-dots");
   if (slides.length <= 1) { if (dotsWrap) dotsWrap.remove(); return; }
