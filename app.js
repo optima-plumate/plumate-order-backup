@@ -196,7 +196,9 @@ function showBackupFallback() {
 }
 
 /* ---------- 目錄（三類可展開、每項數量 +/-） ---------- */
-function priceInline(po, pd, tag = "優惠") {
+function priceInline(po, pd, tag = "優惠", corp = false) {
+  // 特約頁：95 折價標「企業特約價」，沒吃到 95 折的（限時價、加價購等）標「優惠價」或其活動名
+  if (CORP) tag = corp ? "企業特約價" : tag === "優惠" ? "優惠價" : tag;
   po = po ? Number(po) : null;
   pd = pd ? Number(pd) : null;
   if (!po && !pd) return "";
@@ -219,7 +221,7 @@ function bottleRow(b, specLabel, showSpec) {
   const notice = stockNotice(b.name, b.spec);
   const noticeHTML = notice ? ` <span class="stock-notice">${esc(notice)}</span>` : "";
   return `<div class="catalog-row" data-kind="bottle" data-name="${esc(b.name)}" data-spec="${esc(specLabel)}" data-pd="${b.pd ?? ""}">
-    <div class="cr-info"><div class="cr-name">${esc(nm)}${noticeHTML}</div><div class="cr-price">${priceInline(b.po, b.pd, b.tag)}</div>${noBoxHTML([b.name])}</div>
+    <div class="cr-info"><div class="cr-name">${esc(nm)}${noticeHTML}</div><div class="cr-price">${priceInline(b.po, b.pd, b.tag, b.corp)}</div>${noBoxHTML([b.name])}</div>
     ${stepperHTML()}
   </div>`;
 }
@@ -272,7 +274,7 @@ function flavorBoxHTML(b, label, saveHTML, photo = "", headThumb = "") {
   const desc = b.desc ? `<div class="box-desc"><b>內含：</b>${esc(b.desc)}</div>` : "";
   return `<div class="flavor-box">
     ${photo}
-    <div class="flavor-box-head">${headThumb}<div class="cr-info"><div class="cr-name">${esc(label)}${saveHTML}</div><div class="cr-price">${priceInline(b.po, b.pd)}${pair ? ` ／ ${b.unit} 瓶` : ""}</div></div></div>
+    <div class="flavor-box-head">${headThumb}<div class="cr-info"><div class="cr-name">${esc(label)}${saveHTML}</div><div class="cr-price">${priceInline(b.po, b.pd, b.tag, b.corp)}${pair ? ` ／ ${b.unit} 瓶` : ""}</div></div></div>
     <div class="fixed6-box">${desc}<div class="mix-hint">${pair ? `${b.unit} 瓶為一組，兩款可任意搭配（總瓶數需為 ${b.unit} 的倍數）` : "請選擇口味（可分別填數量）"}</div>${noBoxHTML(b.flavors)}${rows}</div>
   </div>`;
 }
@@ -290,7 +292,7 @@ function boxRows() {
     }
     const label = b.label || b.name;
     html += `<div class="catalog-row" data-kind="box" data-name="${esc(label)}" data-spec="" data-pd="${b.pd ?? ""}">
-      ${boxThumbHTML(b.name)}<div class="cr-info"><div class="cr-name">${esc(label)}</div><div class="cr-price">${priceInline(b.po, b.pd)}</div></div>
+      ${boxThumbHTML(b.name)}<div class="cr-info"><div class="cr-name">${esc(label)}</div><div class="cr-price">${priceInline(b.po, b.pd, b.tag, b.corp)}</div></div>
       ${stepperHTML()}
     </div>`;
     if (b.kind === "fixed6" && (b.contents || []).length)
@@ -315,7 +317,7 @@ function promoRows() {
     }
     html += boxPhotoHTML(b.name);
     html += `<div class="catalog-row" data-kind="box" data-name="${esc(label)}" data-spec="" data-pd="${b.pd ?? ""}">
-      <div class="cr-info"><div class="cr-name">${esc(label)}${save}</div><div class="cr-price">${priceInline(b.po, b.pd, b.tag)}</div></div>
+      <div class="cr-info"><div class="cr-name">${esc(label)}${save}</div><div class="cr-price">${priceInline(b.po, b.pd, b.tag, b.corp)}</div></div>
       ${stepperHTML()}
     </div>`;
     if (b.note) html += `<div class="fixed6-box"><div class="box-desc"><b>風味：</b>${esc(b.note)}</div></div>`;
