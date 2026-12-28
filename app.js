@@ -499,7 +499,7 @@ function applyCorpUI() {
     bar.className = "group-bar";
     bar.innerHTML =
       `<div class="gb-title">🏢 ${esc(c.name)} 特約訂購意向單</div>` +
-      `<div class="gb-sub" style="text-align:center">企業特約價（已反映在下方價格）：<br>官網售價 95 折，優惠商品不再進行折扣</div>`;
+      `<div class="gb-sub" style="text-align:center">企業特約價（已反映在下方價格）：<br>優惠商品不再進行折扣</div>`;
     document.title = `${c.name} 特約訂購意向單｜梅侍 Plumate`;
   } else {
     bar.className = "group-bar locked";
