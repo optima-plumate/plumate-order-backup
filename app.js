@@ -10,6 +10,9 @@ const BACKUP_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSehuzBLO9xzw8a
 // 團購：網址帶 ?g=團主代碼（例 ?g=mary-0701）即進入該團主的團購單；無此參數＝官網單
 const GROUP = new URLSearchParams(location.search).get("g");
 let groupHost = null; // { slug, name, open_at, close_at, status } 由後端回傳
+// 企業特約商店：網址帶 ?c=企業代碼 ＝ 官網售價 95 折（後端計價；與 ?g= 互斥，?g= 優先）
+const CORP = GROUP ? null : new URLSearchParams(location.search).get("c");
+let corpInfo = null; // { code, name, status } 由後端回傳
 
 /* ---------- 廣告來源歸因（UTM 全程保留） ---------- */
 // 進站首觸抓 utm_*／點擊 ID，寫入 sessionStorage；之後站內跳轉洗掉網址 query 也讀得回來。
@@ -55,7 +58,7 @@ function trackLead(leadId) {
     utm_content: attr.utm_content || "",
     utm_term: attr.utm_term || "",
     lead_id: leadId || "",
-    group: GROUP || "organic",
+    group: GROUP || (CORP ? `corp-${CORP}` : "organic"),
     form_type: "intent_order", // 與官網聯絡表單的 generate_lead 區隔
   };
   // generate_lead 保留不改名：plumate-ad-system 的 ga4-fetcher／fetch-range 以此事件名抓意向單數
@@ -147,7 +150,7 @@ async function loadProducts() {
   setItemsStatus("商品載入中…", "loading");
   let data = null;
   try {
-    const qs = GROUP ? `&g=${encodeURIComponent(GROUP)}` : "";
+    const qs = GROUP ? `&g=${encodeURIComponent(GROUP)}` : CORP ? `&c=${encodeURIComponent(CORP)}` : "";
     const res = await fetch(`${FUNCTION_URL}?action=products${qs}`);
     if (res.ok) data = await res.json();
   } catch (e) {
@@ -163,9 +166,11 @@ async function loadProducts() {
   if (usable(data)) {
     products = { promos: data.promos || [], large: data.large || [], small: data.small || [], boxes: data.boxes || [], addon: data.addon || null };
     groupHost = data.host || (GROUP ? { slug: GROUP, status: "invalid" } : null);
+    corpInfo = data.corp || (CORP ? { code: CORP, status: "invalid" } : null);
     setItemsStatus("");
     buildCatalog();
     applyGroupUI();
+    applyCorpUI();
   } else {
     setItemsStatus("", "");
     showBackupFallback();
@@ -477,6 +482,34 @@ function applyGroupUI() {
   }
 }
 
+// 企業特約頁：頂部標頭；代碼無效／停用 → 鎖單並導回官網單（沿用團購標頭樣式）
+function applyCorpUI() {
+  if (!CORP) return;
+  const c = corpInfo || { code: CORP, status: "invalid" };
+  const app = $("#app");
+  let bar = document.getElementById("groupBar");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "groupBar";
+    app.insertBefore(bar, app.firstChild);
+  }
+  if (c.status === "open") {
+    bar.className = "group-bar";
+    bar.innerHTML =
+      `<div class="gb-title">🏢 ${esc(c.name)} 特約訂購意向單</div>` +
+      `<div class="gb-sub">企業特約價：官網售價 95 折（已反映在下方價格）</div>`;
+    document.title = `${c.name} 特約訂購意向單｜梅侍 Plumate`;
+  } else {
+    bar.className = "group-bar locked";
+    bar.innerHTML =
+      `<div class="gb-title">🏢 特約訂購意向單</div>` +
+      `<div class="gb-locked">找不到這個特約連結，請向貴公司窗口重新索取<br>或直接前往官網訂購單選購</div>` +
+      `<a class="gb-cta" href="${withAttribution("https://plumate-order.pages.dev/")}">前往官網訂購單 →</a>`;
+    if ($("#orderForm")) $("#orderForm").style.display = "none";
+    document.querySelectorAll(".hero-desc, .notice-pill, #bannerCarousel").forEach((el) => (el.style.display = "none"));
+  }
+}
+
 // 單一委派：展開分類 + 數量 +/-
 $("#catalog").addEventListener("click", (e) => {
   const header = e.target.closest(".cat-header");
@@ -747,6 +780,7 @@ $("#orderForm").addEventListener("submit", async (e) => {
     birthday: bdIso || null,
     age_confirmed: ageConfirmed,
     host_slug: GROUP || null,
+    corp_code: CORP || null,
     company: $('input[name="company"]').value,
     // 廣告來源歸因（無則為 null，後端全欄 nullable）
     utm_source: attr.utm_source || null,
