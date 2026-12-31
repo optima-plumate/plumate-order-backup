@@ -335,12 +335,21 @@ function promoRows() {
 
 // 滿額贈設定（清空 GIFT_TIERS 就不顯示；標題固定「滿額活動」不放月份）
 const GIFT_MONTH = "";
-const GIFT_TIERS = [
+const GIFT_TIERS_OLD = [ // 至 2026/12/31 23:59
   { min: 3000, gift: "醋覓純米釀甘糀飲（175ml）3瓶", img: "assets/gift-kojidrink3-1201.jpg?v=1", note: "口味隨機" },
   { min: 5000, gift: "醋覓純米釀甘糀飲（175ml）6瓶", img: "assets/gift-kojidrink6-1201.jpg?v=1", note: "口味隨機" },
   { min: 10000, gift: "長流美術館聯名馬頭酒 700ml×1", img: "assets/gift-horse-1201.jpg?v=1", note: "東方美人/凍頂烏龍口味隨機" },
 ];
+// 2027-01-01 00:00（台北）起自動切換（Howl 2026-12-31：與草莓恢復原價同時生效）；過了之後可把 OLD 與切換邏輯清掉
+const GIFT_SWITCH_AT = Date.parse("2027-01-01T00:00:00+08:00");
+const GIFT_TIERS_NEW = [
+  { min: 3000, gift: "醋覓果醋氣泡飲（330ml）3罐", img: "assets/gift-sparkling3-0101.jpg?v=1", note: "口味隨機" },
+  { min: 5000, gift: "醋覓果醋氣泡飲（330ml）6罐", img: "assets/gift-sparkling6-0101.jpg?v=1", note: "口味隨機" },
+  { min: 10000, gift: "長流美術館聯名馬頭酒 700ml×1", img: "assets/gift-horse-1201.jpg?v=1", note: "東方美人/凍頂烏龍口味隨機" },
+];
+const giftTiers = () => (Date.now() >= GIFT_SWITCH_AT ? GIFT_TIERS_NEW : GIFT_TIERS_OLD);
 function updateGiftPromo(amt) {
+  const GIFT_TIERS = giftTiers();
   const el = $("#giftPromo");
   if (!el) return;
   if (!GIFT_TIERS.length) { el.innerHTML = ""; return; }
